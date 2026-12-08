@@ -16,5 +16,5 @@ const { lang } = route;
 {route.view === 'archive' && <Archive {lang} archive={route.archive} {entries} {paths} />}
 {route.view === 'entry' && <Entry entry={route.entry} {entries} />}
 {route.view === 'about' && <About {lang} />}
-{route.view === 'search' && <Search {lang} />}
+{route.view === 'search' && <Search {lang} hasEntries={entries.some((entry) => entry.data.lang === lang)} />}
 {route.view === 'tags' && <Tags {lang} {entries} />}

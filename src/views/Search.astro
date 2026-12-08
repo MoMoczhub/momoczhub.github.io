@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import { href, languages, languageNames, otherLang, strings, withBase, type Lang } from '../lib/i18n';
 
-interface Props { lang: Lang; }
-const { lang } = Astro.props;
+interface Props { lang: Lang; hasEntries: boolean; }
+const { lang, hasEntries } = Astro.props;
 const t = strings[lang];
 ---
 <Base {lang} title={t.search} description={t.searchIntro} alternate={href(otherLang(lang), 'search')} noindex>
   <div class="shell inner-page search-page">
     <header class="page-heading"><h1>{t.search}</h1><p>{t.searchIntro}</p></header>
-    <div data-search data-index={withBase('pagefind/pagefind.js')} data-base={withBase('')} data-prompt={t.searchPrompt}
+    <div data-search data-index={hasEntries ? withBase('pagefind/pagefind.js') : undefined} data-base={withBase('')} data-prompt={t.searchPrompt}
       data-searching={t.searching} data-empty={t.noResults} data-error={import.meta.env.DEV ? t.searchDev : t.searchError} data-single={t.result} data-count={t.results}>
       <form class="search-form" role="search" action={href(lang, 'search')}>
         <label class="sr-only" for="query">{t.search}</label>

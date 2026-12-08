@@ -57,8 +57,11 @@ if (root) {
     history.replaceState(null, '', current);
     for (const link of languageLinks) link.search = current.search;
     list.replaceChildren();
-    status.textContent = query ? searching! : prompt!;
-    if (!query) return;
+    if (!query || !index) {
+      status.textContent = query ? empty! : prompt!;
+      return;
+    }
+    status.textContent = searching!;
     try {
       const engine = await loadIndex();
       const { results } = await engine.search(query);

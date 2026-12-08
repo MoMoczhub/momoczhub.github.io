@@ -57,7 +57,7 @@ src/
 | `profile`、`exploring` | 两种语言的个人简介、研究兴趣、学习方向、技术栈、经历和首页探索方向 |
 | `url`、`basePath` | 通常保持空字符串和 `null`，由 GitHub Pages 自动提供。手动指定时，`url` 只填写域名，`basePath` 填 `/` 或 `/仓库名` |
 
-初始内容均标记为演示。可用自己的文件替换，也可将示例的 `draft` 改为 `true` 后保留为私有工作稿。站点和仓库适合存放可公开的资料。患者数据、未脱敏病历、密钥和未经授权的科研材料都应保存在仓库之外，草稿标记只控制网站构建输出。
+站点和仓库适合存放可公开的资料。患者数据、未脱敏病历、密钥和未经授权的科研材料都应保存在仓库之外，草稿标记只控制网站构建输出。
 
 ## 新增内容
 
@@ -67,11 +67,11 @@ src/
 
 分类和标签使用短横线分隔的英文键值。新增键值会生成档案页，可以在 `src/lib/taxonomy.ts` 补充双语标签。文章封面可填写 `cover: { src: /media/my-cover.webp, alt: 封面的文字描述 }`，并将图片放到 `public/media/`。正文图片也可用 Markdown 相对路径引用 `src/assets/` 中的资源。
 
-使用 `related: [notes:conditional-probability]` 关联站内文章，前缀取 `notes`、`projects` 或 `journal`，冒号后写目标的 `translationKey`。`references` 和科研项目的 `links` 使用 `[{ label: 资源名称, url: https://example.com/ }]`。站内 Markdown 链接从站点根开始写，例如 `/en/notes/conditional-probability/`，构建时会自动加上 GitHub Pages 子路径。
+使用 `related: [notes:gam-gamlss-gamlss-score]` 关联站内文章，前缀取 `notes`、`projects` 或 `journal`，冒号后写目标的 `translationKey`。`references` 和科研项目的 `links` 使用 `[{ label: 资源名称, url: https://example.com/ }]`。站内 Markdown 链接从站点根开始写，例如 `/notes/gam-gamlss-gamlss-score/`，构建时会自动加上 GitHub Pages 子路径。
 
 ### 中文笔记模板
 
-将下例保存为 `src/content/notes/zh/sampling-bias.md`。正文章节从 `##` 开始，页面会自动生成标题和目录。完整的 KaTeX、Mermaid、表格、代码高亮和脚注示例见 [`conditional-probability.md`](src/content/notes/zh/conditional-probability.md)。
+将下例保存为 `src/content/notes/zh/sampling-bias.md`。正文章节从 `##` 开始，页面会自动生成标题和目录。[GAM 与 GAMLSS 讲义](src/content/notes/zh/gam-gamlss-gamlss-score.md)展示了 KaTeX 公式、Mermaid 图和表格的写法。
 
 ```markdown
 ---
@@ -97,7 +97,7 @@ draft: true
 
 ### 英文文章模板
 
-将下例保存为 `src/content/journal/en/rereading-a-paper.md`。如果需要导入组件，可改用 `.mdx`。仓库中也有一篇可直接查看的 [英文 MDX 示例](src/content/journal/en/reading-into-writing.mdx)。
+将下例保存为 `src/content/journal/en/rereading-a-paper.md`。如果需要导入组件，可改用 `.mdx`。
 
 ```markdown
 ---
@@ -136,7 +136,7 @@ category: decision-science
 tags: [modeling]
 status: ongoing
 startDate: 2026-12-07
-related: [notes:conditional-probability]
+related: [notes:gam-gamlss-gamlss-score]
 draft: true
 ---
 

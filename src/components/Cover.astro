@@ -1,0 +1,15 @@
+---
+import type { Section } from '../lib/content';
+import { withBase } from '../lib/i18n';
+
+interface Props {
+  section: Section;
+  cover?: { src: string; alt: string };
+  wide?: boolean;
+}
+const { section, cover, wide = false } = Astro.props;
+const src = cover && (cover.src.startsWith('/') && !cover.src.startsWith('//') ? withBase(cover.src) : cover.src);
+---
+<div class:list={['cover', `cover-${section}`, { 'cover-wide': wide }]}>
+  {cover && src ? <img src={src} alt={cover.alt} loading="lazy" decoding="async" /> : <div class="cover-art" aria-hidden="true"><i></i><i></i><i></i></div>}
+</div>

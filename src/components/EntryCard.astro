@@ -1,0 +1,30 @@
+---
+import Cover from './Cover.astro';
+import { entryHref, sectionFor, type Entry } from '../lib/content';
+import { formatDate, strings } from '../lib/i18n';
+import { label } from '../lib/taxonomy';
+
+interface Props { entry: Entry; mode?: 'card' | 'row'; }
+const { entry, mode = 'card' } = Astro.props;
+const { data } = entry;
+const section = sectionFor[entry.collection];
+const t = strings[data.lang];
+const Heading = mode === 'row' ? 'h2' : 'h3';
+---
+<article class:list={['entry-card', { 'entry-row': mode === 'row' }]}>
+  <div class="card-visual">
+    <Cover section={section} cover={data.cover} />
+  </div>
+  <div class="card-text">
+    <div class="card-meta">
+      <span>{t[section]} · {label(data.category, data.lang)}</span>
+      <time datetime={data.date.toISOString()}>{formatDate(data.date, data.lang)}</time>
+    </div>
+    <Heading><a href={entryHref(entry)}>{data.title}</a></Heading>
+    <p>{data.description}</p>
+    {(data.sample || entry.collection === 'projects') && <div class="entry-flags">
+      {data.sample && <span>{t.sample}</span>}
+      {entry.collection === 'projects' && <span>{label(entry.data.status, data.lang)}</span>}
+    </div>}
+  </div>
+</article>

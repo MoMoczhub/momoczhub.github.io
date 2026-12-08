@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import { entryHref, readingMinutes, recommendations, sectionEntries, sectionFor, translation, type Entry } from '../lib/content';
+import { formatDate, href, languageNames, otherLang, strings, withBase } from '../lib/i18n';
+import { label } from '../lib/taxonomy';
+import 'katex/dist/katex.min.css';
+
+interface Props { entry: Entry; entries: Entry[]; }
+const { entry, entries } = Astro.props;
+const { data } = entry;
+const { lang } = data;
+const section = sectionFor[entry.collection];
+const t = strings[lang];
+const { Content, headings } = await render(entry);
+const contents = headings.filter(({ depth }) => depth >= 2 && depth <= 6);
+const translated = translation(entry, entries);
+const siblings = sectionEntries(entries, section, lang);
+const position = siblings.findIndex((item) => item.id === entry.id);
+const navigation = [[t.previous, siblings[position + 1]], [t.next, siblings[position - 1]]] as const;
+const related = recommendations(entry, entries);
+const ogImage = data.cover?.src.startsWith('/') && !data.cover.src.startsWith('//') ? withBase(data.cover.src) : data.cover?.src;
+---
+<Base {lang} title={data.title} description={data.description} active={section} article {ogImage}
+  alternate={translated ? entryHref(translated) : undefined} fallback={translated ? undefined : href(otherLang(lang), section)}>
+  <progress class="reading-progress" data-reading-progress aria-label={t.progress} value="0" max="100" hidden></progress>
+  <div class="shell article-shell">
+    <article class="entry" data-pagefind-body data-entry data-diagram-error={t.diagramError}>
+      <header class="article-heading">
+        <nav class="article-breadcrumb" aria-label={t.category}>
+          <a href={href(lang, section)} data-pagefind-meta="type">{t[section]}</a><span aria-hidden="true">/</span>
+          <a href={href(lang, `${section}/category/${data.category}`)}>{label(data.category, lang)}</a>
+        </nav>
+        <h1 data-pagefind-meta="title">{data.title}</h1>
+        <p class="article-subtitle">{data.subtitle ?? data.description}</p>
+        <div class="article-meta" data-pagefind-ignore>
+          <span>{t.published} <time datetime={data.date.toISOString()}>{formatDate(data.date, lang)}</time></span>
+          {data.updatedDate && <span>{t.updated} <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate, lang)}</time></span>}
+          <span>{readingMinutes(entry)} {t.reading}</span>
+        </div>
+        {entry.collection === 'projects' && <dl class="project-facts" data-pagefind-ignore>
+          <div><dt>{t.status}</dt><dd><a href={href(lang, `research/status/${entry.data.status}`)}>{label(entry.data.status, lang)}</a></dd></div>
+          <div><dt>{t.start}</dt><dd><time datetime={entry.data.startDate.toISOString()}>{formatDate(entry.data.startDate, lang)}</time></dd></div>
+          {entry.data.endDate && <div><dt>{t.end}</dt><dd><time datetime={entry.data.endDate.toISOString()}>{formatDate(entry.data.endDate, lang)}</time></dd></div>}
+        </dl>}
+        {data.tags.length > 0 && <ul class="article-tags" aria-label={t.topics} data-pagefind-ignore>
+          {data.tags.map((tag) => <li><a class="filter-chip" href={href(lang, `tags/${tag}`)}>{label(tag, lang)}</a></li>)}
+        </ul>}
+        {data.sample && <p class="article-notice" data-pagefind-ignore><strong>{t.sample}</strong> {t.sampleInfo}</p>}
+        {!translated && <p class="translation-note" id="translation-note" data-pagefind-ignore>{t.onlyLanguage}</p>}
+      </header>
+      {(data.cover || entry.collection !== 'notes') && <div class="article-cover"><Cover {section} cover={data.cover} wide /></div>}
+      <div class="article-layout">
+        {contents.length > 0 && <aside class="article-toc" data-pagefind-ignore>
+          <nav aria-label={t.toc}><p class="eyebrow">{t.toc}</p><ul>
+            {contents.map(({ depth, slug, text }) => <li data-depth={depth}><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>)}
+          </ul></nav>
+        </aside>}
+        <div class="prose" data-article-body>
+          <Content />
+          {data.references.length > 0 && <section><h2>{t.references}</h2><ul>{data.references.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul></section>}
+          {entry.collection === 'projects' && entry.data.links.length > 0 && <section><h2>{t.links}</h2><ul>{entry.data.links.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul></section>}
+        </div>
+      </div>
+    </article>
+    <div class="article-end">
+      {related.length > 0 && <section class="related" aria-labelledby="related-title">
+        <h2 id="related-title">{t.related}</h2><ul>{related.map((item) => <li>
+          <a href={entryHref(item)} lang={item.data.lang}>{item.data.title}</a>
+          {item.data.lang !== lang && <small lang={item.data.lang}>{languageNames[item.data.lang]}</small>}
+        </li>)}</ul>
+      </section>}
+      {navigation.some(([, item]) => item) && <nav class="entry-navigation" aria-label={t.pagination}>
+        {navigation.map(([caption, item]) => item ? <a href={entryHref(item)}><span class="eyebrow">{caption}</span><strong>{item.data.title}</strong></a> : <span></span>)}
+      </nav>}
+    </div>
+  </div>
+</Base>
+<script>
+  import '../scripts/reading';
+</script>

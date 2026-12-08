@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { tagKeys, type Entry } from '../lib/content';
+import { href, otherLang, strings, type Lang } from '../lib/i18n';
+import { label } from '../lib/taxonomy';
+
+interface Props { lang: Lang; entries: Entry[]; }
+const { lang, entries } = Astro.props;
+const t = strings[lang];
+const localized = entries.filter(({ data }) => data.lang === lang);
+const tags = tagKeys(localized).map((key) => ({ key, count: localized.filter(({ data }) => data.tags.includes(key)).length }));
+---
+<Base {lang} title={t.topics} alternate={href(otherLang(lang), 'tags')}>
+  <div class="shell inner-page">
+    <header class="page-heading"><h1>{t.topics}</h1></header>
+    {tags.length > 0 ? <ul class="tag-index">
+      {tags.map(({ key, count }) => <li><a href={href(lang, `tags/${key}`)}>{label(key, lang)}<span>{count} {count === 1 ? t.entry : t.entries}</span></a></li>)}
+    </ul> : <p class="empty">{t.noTags}</p>}
+  </div>
+</Base>

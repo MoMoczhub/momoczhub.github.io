@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, languages, languageNames, otherLang, strings, withBase, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = strings[lang];
+---
+<Base {lang} title={t.search} description={t.searchIntro} alternate={href(otherLang(lang), 'search')} noindex>
+  <div class="shell inner-page search-page">
+    <header class="page-heading"><h1>{t.search}</h1><p>{t.searchIntro}</p></header>
+    <div data-search data-index={withBase('pagefind/pagefind.js')} data-base={withBase('')} data-prompt={t.searchPrompt}
+      data-searching={t.searching} data-empty={t.noResults} data-error={import.meta.env.DEV ? t.searchDev : t.searchError} data-single={t.result} data-count={t.results}>
+      <form class="search-form" role="search" action={href(lang, 'search')}>
+        <label class="sr-only" for="query">{t.search}</label>
+        <input id="query" name="q" type="search" placeholder={t.query} autocomplete="off" />
+        <button type="submit" class="button">{t.search}</button>
+      </form>
+      <nav class="search-languages" aria-label={t.searchLanguage}>
+        <span class="filter-label">{t.searchLanguage}</span>
+        {languages.map((language) => <a class="filter-chip" data-search-language href={href(language, 'search')} lang={language} aria-current={lang === language ? 'page' : undefined}>{languageNames[language]}</a>)}
+      </nav>
+      <noscript><p>{t.noscript}</p></noscript>
+      <p class="search-status" role="status" aria-live="polite"></p>
+      <ol class="search-results" aria-label={t.results}></ol>
+    </div>
+  </div>
+</Base>
+<script>
+  import '../scripts/search';
+</script>

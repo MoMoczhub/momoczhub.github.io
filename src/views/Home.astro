@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import desk from '../assets/reading-desk.webp';
+import EntryCard from '../components/EntryCard.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+import { effectiveDate, entryHref, sectionFor, sections, type Entry } from '../lib/content';
+import { formatDate, href, otherLang, sectionDescriptions, strings, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; entries: Entry[]; }
+const { lang, entries } = Astro.props;
+const t = strings[lang];
+const localized = entries.filter((entry) => entry.data.lang === lang);
+const featured = sections.flatMap((section) => localized.filter((entry) => sectionFor[entry.collection] === section && entry.data.featured).slice(0, 1));
+const latest = localized.slice(0, 5);
+const figureLabel = lang === 'en' ? 'From the reading desk' : '书桌一隅';
+const headline = site.taglines[lang].split(/(?<=，)\s*|(?=worth keeping\.$)/);
+const pillarSymbols = { notes: '≡', research: '◎', journal: '✳' };
+---
+<Base lang={lang} active="home" alternate={href(otherLang(lang))}>
+  <div class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow hero-kicker"><span></span>{site.name} · {lang === 'en' ? 'Personal Digital Magazine' : '个人数字杂志'}</p>
+        <h1 id="hero-title">{headline.map((line) => <span>{line.trim()}</span>)}</h1>
+        {lang === 'zh-CN' && <p class="hero-english" lang="en">{site.taglines.en}</p>}
+        <p class="hero-intro">{site.descriptions[lang]}</p>
+        <a class="button" href="#archive">{t.archive} <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-figure">
+        <Image src={desk} alt={lang === 'en' ? 'An open illustrated book in sunlight on an olive reading desk' : '阳光下，打开的插图书放在橄榄绿书桌上'} width={950} loading="eager" fetchpriority="high" />
+        <figcaption><span>{figureLabel}</span><span aria-hidden="true">✳</span></figcaption>
+      </figure>
+    </section>
+
+    {featured.length > 0 && <section class="home-section" aria-labelledby="featured-title">
+      <div class="section-heading"><h2 id="featured-title">{t.featured}</h2>{lang === 'zh-CN' && <span class="eyebrow" lang="en">Editor’s picks</span>}</div>
+      <div class="featured-grid">{featured.map((entry) => <EntryCard entry={entry} />)}</div>
+    </section>}
+
+    <section class="home-section" id="archive" aria-labelledby="archive-title">
+      <div class="section-heading"><h2 id="archive-title">{t.pillars}</h2>{lang === 'zh-CN' && <span class="eyebrow" lang="en">In the archive</span>}</div>
+      <div class="pillar-grid">
+        {sections.map((section) => <a class="pillar" href={href(lang, section)}>
+          <span class="pillar-symbol" aria-hidden="true">{pillarSymbols[section]}</span>
+          <h3>{t[section]}</h3><p>{sectionDescriptions[section][lang]}</p><span class="pillar-arrow" aria-hidden="true">↗</span>
+        </a>)}
+      </div>
+    </section>
+
+    <div class="home-bottom home-section">
+      <section aria-labelledby="latest-title">
+        <div class="section-heading"><h2 id="latest-title">{t.latest}</h2></div>
+        {latest.length ? <ul class="latest-list">
+          {latest.map((entry) => <li><a href={entryHref(entry)}><span class="latest-kind">{t[sectionFor[entry.collection]]}</span><strong>{entry.data.title}</strong><time datetime={effectiveDate(entry).toISOString()}>{formatDate(effectiveDate(entry), lang)}</time></a></li>)}
+        </ul> : <p class="empty">{t.noEntries}</p>}
+      </section>
+      <section class="exploring" aria-labelledby="exploring-title">
+        {lang === 'zh-CN' && <p class="eyebrow" lang="en">Currently exploring</p>}
+        <h2 id="exploring-title">{t.exploring}</h2>
+        <ul>{site.exploring.map(({ labels, category }) => <li><a href={href(lang, `notes/category/${category}`)}>{labels[lang]} <span aria-hidden="true">↗</span></a></li>)}</ul>
+      </section>
+    </div>
+  </div>
+</Base>

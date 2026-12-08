@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import { href, strings } from '../../lib/i18n';
+const t = strings.en;
+---
+<Base lang="en" title={t.notFound} alternate={href('zh-CN', '404.html')} noindex>
+  <div class="shell inner-page"><header class="page-heading"><p class="eyebrow">404</p><h1>{t.notFound}</h1></header>
+    <a class="button" href={href('en')}>{t.returnHome}</a>
+  </div>
+</Base>

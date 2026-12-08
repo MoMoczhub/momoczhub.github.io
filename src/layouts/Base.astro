@@ -1,0 +1,114 @@
+---
+import photo from '../assets/reading-desk.webp';
+import { githubProfile, site } from '../config/site';
+import { href, languageNames, otherLang, strings, withBase, type Lang } from '../lib/i18n';
+import '../styles/global.css';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  active?: string;
+  alternate?: string;
+  fallback?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  article?: boolean;
+}
+
+const { lang, title, description = site.descriptions[lang], active, alternate, fallback, noindex, ogImage, article } = Astro.props;
+const t = strings[lang];
+const other = otherLang(lang);
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.names[lang]}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(ogImage ?? photo.src, Astro.site);
+const nav = ['home', 'notes', 'research', 'journal', 'about'] as const;
+const configuredEmail = site.email !== 'YOUR_EMAIL@example.com';
+const localeHref = alternate ?? fallback ?? href(other);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" hreflang={lang} href={canonical} />}
+    {!noindex && alternate && <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />}
+    {!noindex && (lang === 'zh-CN' || alternate) && <link rel="alternate" hreflang="x-default" href={lang === 'zh-CN' ? canonical : new URL(alternate!, Astro.site)} />}
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_CN'} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <link rel="icon" href={withBase('favicon.png')} type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title={site.names[lang]} href={withBase(lang === 'en' ? 'en/rss.xml' : 'rss.xml')} />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" />
+    <script is:inline>
+      (() => {
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        let chosen;
+        try { chosen = localStorage.getItem('archive-theme'); } catch {}
+        const apply = (theme) => {
+          document.documentElement.dataset.theme = theme;
+          document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.setAttribute('aria-pressed', String(theme === 'dark')));
+        };
+        apply(chosen === 'dark' || chosen === 'light' ? chosen : system.matches ? 'dark' : 'light');
+        system.addEventListener('change', ({matches}) => { if (!chosen) apply(matches ? 'dark' : 'light'); });
+        document.addEventListener('DOMContentLoaded', () => apply(document.documentElement.dataset.theme));
+        document.addEventListener('click', (event) => {
+          if (!event.target.closest('[data-theme-toggle]')) return;
+          chosen = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('archive-theme', chosen); } catch {}
+          apply(chosen);
+        });
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <div class="shell header-line">
+        <a class="wordmark" href={href(lang)}><span class="brand-mark" aria-hidden="true"></span>{site.name}</a>
+        <nav class="desktop-nav" aria-label={t.navigation}>
+          {nav.map((key) => <a href={href(lang, key === 'home' ? '' : key)} aria-current={active === key ? 'page' : undefined}>{t[key]}</a>)}
+        </nav>
+        <div class="header-actions">
+          <a class="locale-link" href={localeHref} lang={other} hreflang={other} aria-label={`${t.language} · ${languageNames[other]}`} aria-describedby={article && fallback ? 'translation-note' : undefined}>{languageNames[other]}</a>
+          <a class="icon-action" href={href(lang, 'search')} title={t.search} aria-label={t.search}><span class="search-icon" aria-hidden="true"></span></a>
+          <button class="icon-action" data-theme-toggle type="button" title={t.theme} aria-label={t.theme} aria-pressed="false"><span class="theme-icon" aria-hidden="true"></span></button>
+          <details class="mobile-nav">
+            <summary class="icon-action" aria-label={t.menu}><span class="menu-icon" aria-hidden="true"></span></summary>
+            <nav aria-label={t.navigation}>
+              {nav.map((key) => <a href={href(lang, key === 'home' ? '' : key)} aria-current={active === key ? 'page' : undefined}>{t[key]}</a>)}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <div class="shell footer-top">
+        <div>
+          <a class="wordmark" href={href(lang)}><span class="brand-mark" aria-hidden="true"></span>{site.name}</a>
+          <p>{site.names[lang]}</p>
+        </div>
+        <nav aria-label={t.footerNav}>
+          {githubProfile ? <a href={githubProfile}>GitHub</a> : <a href={`${href(lang, 'about')}#contact`}>GitHub</a>}
+          {configuredEmail ? <a href={`mailto:${site.email}`}>{t.email}</a> : <a href={`${href(lang, 'about')}#contact`}>{t.email}</a>}
+          <a href={withBase(lang === 'en' ? 'en/rss.xml' : 'rss.xml')}>RSS</a>
+          {site.socialLinks.map(({ label, url }) => <a href={url}>{label}</a>)}
+        </nav>
+      </div>
+      <div class="shell footer-bottom"><small>© {new Date().getUTCFullYear()} {site.name}</small><a href="#top">{t.backToTop} <span aria-hidden="true">↑</span></a></div>
+    </footer>
+  </body>
+</html>

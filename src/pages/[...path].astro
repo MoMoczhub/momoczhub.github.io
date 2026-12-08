@@ -1,0 +1,20 @@
+---
+import Home from '../views/Home.astro';
+import Archive from '../views/Archive.astro';
+import Entry from '../views/Entry.astro';
+import About from '../views/About.astro';
+import Search from '../views/Search.astro';
+import Tags from '../views/Tags.astro';
+import { staticRoutes } from '../lib/routes';
+
+export async function getStaticPaths() { return staticRoutes(); }
+type Props = Awaited<ReturnType<typeof staticRoutes>>[number]['props'];
+const { route, paths, entries } = Astro.props;
+const { lang } = route;
+---
+{route.view === 'home' && <Home {lang} {entries} />}
+{route.view === 'archive' && <Archive {lang} archive={route.archive} {entries} {paths} />}
+{route.view === 'entry' && <Entry entry={route.entry} {entries} />}
+{route.view === 'about' && <About {lang} />}
+{route.view === 'search' && <Search {lang} />}
+{route.view === 'tags' && <Tags {lang} {entries} />}

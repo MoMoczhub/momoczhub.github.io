@@ -18,7 +18,9 @@ export const entryRoute = (entry: Entry) => `${sectionFor[entry.collection]}/${e
 export const entryHref = (entry: Entry) => href(entry.data.lang, entryRoute(entry));
 
 export async function getEntries(): Promise<Entry[]> {
-  const lists = await Promise.all(collections.map((collection) => getCollection(collection, ({ data }) => !data.draft)));
+  const lists = await Promise.all(collections.map((collection) =>
+    getCollection(collection, ({ data }) => !data.draft && (collection !== 'projects' || !data.sample)),
+  ));
   const entries = lists.flat();
   const paths = new Set<string>();
   const translations = new Set<string>();

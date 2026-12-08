@@ -1,0 +1,90 @@
+.about-bio {
+  max-width: 43rem;
+}
+
+.about-page .about-bio p {
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+.about-bio p + p {
+  margin-top: .75rem;
+}
+
+.about-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.about-groups {
+  display: grid;
+  gap: 1.05rem;
+}
+
+.about-group h3,
+.about-timeline h3 {
+  font-size: 1.06rem;
+  line-height: 1.35;
+}
+
+.about-group p,
+.about-group ul,
+.about-timeline p {
+  margin-top: .35rem;
+  color: var(--soft);
+  font-size: .9rem;
+}
+
+.about-group li + li {
+  margin-top: .18rem;
+}
+
+.about-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .85rem;
+}
+
+.about-tools li + li {
+  margin-top: 0;
+}
+
+.about-timeline li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: .3rem .9rem;
+  padding-block: .7rem;
+}
+
+.about-timeline li + li {
+  border-top: 1px solid var(--line);
+}
+
+.about-year {
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-contact li {
+  column-gap: .9rem;
+}
+
+.about-contact li > span {
+  min-width: 8.5rem;
+}
+
+.about-contact a {
+  color: var(--ink);
+  text-decoration-color: var(--line);
+}
+
+.about-contact a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 740px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+}

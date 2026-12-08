@@ -36,8 +36,9 @@ export const strings = {
     noResults: '未找到相关内容。', searchError: '搜索暂时无法加载，请稍后重试。', result: '条搜索结果',
     searchDev: '请先运行 npm run build，再通过 npm run preview 使用搜索。', results: '条搜索结果',
     noscript: '搜索需要启用 JavaScript。', notFound: '页面未找到', returnHome: '返回首页',
-    bio: '个人简介', interests: '研究兴趣', learning: '学习方向', stack: '技术栈',
-    timeline: '个人经历', contact: '联系方式', diagramError: '图表暂时无法渲染，以下为图表源码。',
+    bio: '个人简介', interests: '研究兴趣', learning: '学习方向', stack: '工具与技术',
+    timeline: '学习轨迹', contact: '联系方式', githubProfile: 'GitHub 个人主页', siteRepo: '网站代码仓库',
+    diagramError: '图表暂时无法渲染，以下为图表源码。',
   },
   en: {
     home: 'Home', notes: 'Notes', research: 'Research', journal: 'Journal', about: 'About',
@@ -56,8 +57,9 @@ export const strings = {
     noResults: 'No matching entries found.', searchError: 'Search is temporarily unavailable. Please try again.', result: 'search result',
     searchDev: 'Run npm run build, then open npm run preview to use search.', results: 'search results',
     noscript: 'Search requires JavaScript.', notFound: 'Page not found', returnHome: 'Return home',
-    bio: 'Biography', interests: 'Research interests', learning: 'Learning directions', stack: 'Technical stack',
-    timeline: 'Experience', contact: 'Contact', diagramError: 'The diagram could not be rendered. Its source is shown below.',
+    bio: 'Introduction', interests: 'Research Interests', learning: 'Learning Directions', stack: 'Tools & Technologies',
+    timeline: 'Learning Journey', contact: 'Contact', githubProfile: 'GitHub Profile', siteRepo: 'Site Repository',
+    diagramError: 'The diagram could not be rendered. Its source is shown below.',
   },
 };
 

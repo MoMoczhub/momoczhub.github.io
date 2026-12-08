@@ -203,8 +203,14 @@ button { cursor: pointer; }
 
 .article-shell { padding-block: clamp(2.6rem, 6.1vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
 .article-heading, .article-cover, .article-end { max-width: 720px; margin-inline: auto; }
-.article-heading h1 { margin-block: .8rem .55rem; font-size: clamp(2.65rem, 7vw, 5.25rem); letter-spacing: -.045em; }
-:lang(zh-CN) .article-heading h1 { font-size: clamp(2.05rem, 4.8vw, 3.6rem); line-height: 1.28; }
+.article-heading h1 {
+  margin-block: .72rem .7rem;
+  font-family: 'Noto Serif SC', Georgia, 'Songti SC', SimSun, serif;
+  font-size: clamp(1.65rem, 1.32rem + 1.5vw, 2.4rem);
+  line-height: 1.3;
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
 .article-breadcrumb { display: flex; flex-wrap: wrap; gap: .6rem; color: var(--accent); font-size: .79rem; }
 .article-breadcrumb a { text-decoration: none; }
 .article-breadcrumb a:hover { text-decoration: underline; }
